@@ -181,8 +181,7 @@ dialog .vbody{background:#fff;margin:8px;border:1px solid var(--borde)}
 
 <div data-view="login" class="win gate login" hidden><div class="bar"><span class="patito"></span>Chronín secreto: iniciar sesión</div>
   <div class="vbody"><div class="logo" aria-hidden="true"></div><h2>Chronín secreto</h2><p>El amigo secreto del equipo</p>
-    <form id="loginForm"><label for="loginMail">Correo electrónico</label><input id="loginMail" type="email" autocomplete="email" placeholder="nombre@agendapro.com" required>
-      <button class="btn go">Iniciar sesión</button><p class="est" id="loginEst" role="status"></p></form></div></div>
+    <div id="loginGoogle"><button class="btn go" type="button" id="googleBtn">Entrar con Google</button><p class="est">Usa tu cuenta de AgendaPro.</p><p class="est" id="loginEst" role="status"></p></div></div></div>
 
 <div data-view="solo" class="win gate" hidden><div class="bar"><span class="patito"></span>Chronín secreto</div>
   <div class="vbody"><div class="logo" aria-hidden="true"></div><h2 id="soloHola">Hola.</h2><p id="soloTxt">Tu sobre está listo.</p>
@@ -316,6 +315,7 @@ dialog .vbody{background:#fff;margin:8px;border:1px solid var(--borde)}
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>
 {
@@ -568,19 +568,25 @@ function seguirAmigo(){
 
 function iniciarSesion(){
   const valido=m=>/@agendapro\.com$/.test(m)&&!!lista[K(m)]&&!!SOBRES[K(m)]&&!!lista[abrirCon(SOBRES[K(m)],m)];
-  // claude.ai ya sabe con qué cuenta de Google entró la persona: si la da, se entra directo
-  if(false){const m=miMail.toLowerCase();if(valido(m)){try{localStorage.setItem('chronin-correo',m)}catch(e){}return Promise.resolve(K(m))}
-    if(!isOwner){$('#nolistaMail').textContent=`Entraste como ${miMail}.`;show('nolista');return new Promise(()=>{})}}
-  try{const g=localStorage.getItem('chronin-correo');if(g&&valido(g)&&(!miMail||g===miMail.toLowerCase()))return Promise.resolve(K(g))}catch(e){}
-  show('login');setTimeout(()=>$('#loginMail').focus(),50);
+  const auth=firebase.auth();
   return new Promise(ok=>{
-    $('#loginForm').addEventListener('submit',e=>{
-      e.preventDefault();const v=$('#loginMail').value.trim().toLowerCase();const est=$('#loginEst');
-      if(!/@agendapro\.com$/.test(v)){est.className='est err';est.textContent='Usa tu correo de AgendaPro.';return}
-      if(miMail&&v!==miMail.toLowerCase()){est.className='est err';est.textContent='Ese no es el correo de tu cuenta. Entraste a claude.ai con otro correo de AgendaPro.';return}
-      if(!valido(v)){est.className='est err';est.textContent='Ese correo no está en la lista del Chronín secreto. Revisa que esté bien escrito.';return}
-      try{localStorage.setItem('chronin-correo',v)}catch(_){}
-      est.className='est';est.textContent='Iniciando sesión...';show('cargando');ok(K(v));
+    let listo=false;
+    const entrar=u=>{
+      const m=((u&&u.email)||'').toLowerCase();const est=$('#loginEst');
+      if(!u){show('login');return}
+      if(!valido(m)){show('login');est.className='est err';est.textContent=/@agendapro\.com$/.test(m)?`${m} no está en la lista del Chronín secreto.`:`Entraste con ${m}. Usa tu cuenta de AgendaPro.`;auth.signOut();return}
+      if(listo)return;listo=true;try{localStorage.setItem('chronin-correo',m)}catch(e){}
+      show('cargando');ok(K(m));
+    };
+    auth.getRedirectResult().catch(()=>{});
+    auth.onAuthStateChanged(entrar);
+    $('#googleBtn').addEventListener('click',async()=>{
+      const est=$('#loginEst');est.className='est';est.textContent='Abriendo Google...';
+      const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({hd:'agendapro.com',prompt:'select_account'});
+      try{if(est.textContent==='Abriendo Google...')est.textContent='';await auth.signInWithPopup(p);if(est.textContent==='Abriendo Google...')est.textContent=''}
+      catch(e){if(/popup-blocked|operation-not-supported|web-storage/.test(e.code||'')){auth.signInWithRedirect(p)}
+        else if(!/popup-closed|cancelled-popup/.test(e.code||'')){est.className='est err';est.textContent='No pudimos entrar con Google. Inténtalo de nuevo.'}
+        else est.textContent=''}
     });
   });
 }
@@ -598,12 +604,7 @@ function sinSesion(){
     meId=k;target=abrirCon(SOBRES[k],v);try{localStorage.setItem('chronin-correo',v)}catch(e){}
     $('#soloHola').textContent=`Hola, ${lista[k].n.split(' ')[0]}.`;show('solo');return true};
   if(g&&entrar(g))return;
-  show('login');setTimeout(()=>$('#loginMail').focus(),50);
-  $('#loginForm').addEventListener('submit',e=>{
-    e.preventDefault();const v=$('#loginMail').value.trim().toLowerCase();const est=$('#loginEst');
-    if(!/@agendapro\.com$/.test(v)){est.className='est err';est.textContent='Usa tu correo de AgendaPro.';return}
-    if(!entrar(v)){est.className='est err';est.textContent='Ese correo no está en la lista del Chronín secreto. Revisa que esté bien escrito.'}
-  });
+  show('login');$('#googleBtn').hidden=true;const est=$('#loginEst');est.className='est err';est.textContent='No pudimos conectar con el juego. Vuelve a abrir el link en un rato.';
 }
 
 async function start(){
