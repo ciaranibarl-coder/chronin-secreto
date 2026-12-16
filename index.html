@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chronín secreto</title>
+<meta name="claude:search" content="Juego de amigo secreto para un equipo de oficina con estética de messenger de principios de los 2000. La organizadora carga la lista y hace el sorteo; cada persona entra con su cuenta, descubre a quién le regala, chatea con su amigo secreto bajo un personaje anónimo, recibe mensajes de quien le regala y escribe su carta a Chronín pascuero, un pato 3D con lentes de sol y gorro de navidad que baila.">
+<style>
+:root{color-scheme:light;--azul:#1f4fb4;--borde:#7f9db9;--tinta:#1b1b1b;--gris:#5f6a75;--verde:#2c9a2c;--rojo:#c8102e}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:var(--tinta);font:13px/1.45 Tahoma,Verdana,"Segoe UI",sans-serif;
+  background:url(assets/fondo.jpg) center/cover fixed,linear-gradient(180deg,#2d6fd6 0%,#6fa8f0 45%,#b9dcf7 70%,#7fbf5a 70.2%,#4f9a35 100%) fixed;overflow-x:clip;padding:24px 12px 40px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px dotted #000;outline-offset:2px}
+.btn{min-height:32px;padding:4px 16px;border:1px solid #6b7f99;border-radius:4px;background:linear-gradient(#ffffff,#e4ebf5 50%,#d3deee);box-shadow:inset 0 1px 0 #fff;font-weight:bold}
+.btn:hover{background:linear-gradient(#fff,#f1f6fd 50%,#dfe9f7);border-color:#3c6fc4}
+.btn:active{background:linear-gradient(#d3deee,#e4ebf5)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.go{background:linear-gradient(#ffe27a,#ffc928 55%,#f3b400);border-color:#b98a00;color:#3a2a00}
+textarea,input{width:100%;padding:6px 8px;border:1px solid var(--borde);border-radius:0;background:#fff;font-size:14px;resize:none}
+
+.win{max-width:1000px;margin:0 auto;background:#ece9d8;border:1px solid #0b3a9e;border-radius:8px 8px 4px 4px;box-shadow:0 10px 30px #0006;overflow:hidden}
+.bar{display:flex;align-items:center;gap:8px;padding:6px 10px;color:#fff;font-weight:bold;font-size:14px;
+  background:linear-gradient(180deg,#3d80f0 0%,#2259d6 18%,#1a4ec8 60%,#1846b8 100%);text-shadow:1px 1px #0b2e7a}
+.bar .patito{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff59a,#ffc400 60%,#e09a00);border:1px solid #8a5d00;flex:none}
+.bar small{font-weight:normal;opacity:.9;margin-left:auto}
+.cuerpo{display:grid;grid-template-columns:280px minmax(0,1fr);gap:8px;padding:8px}
+@media(max-width:760px){.cuerpo{grid-template-columns:1fr}}
+
+.panel{background:#fff;border:1px solid var(--borde)}
+.lado{display:flex;flex-direction:column;gap:8px}
+.yo{display:flex;gap:10px;align-items:center;padding:10px;background:linear-gradient(#f4f8fe,#dfe9f8);border:1px solid var(--borde)}
+.yo b{display:block;font-size:14px}
+.yo small{display:block;color:var(--gris);overflow-wrap:anywhere}
+.yo small.estado{color:var(--verde)}
+.yo .cambiar{margin-top:4px;padding:2px 8px;min-height:24px;font-size:11px}
+#nombreDlg{max-width:420px;width:calc(100% - 24px)}
+
+.foto{width:56px;height:56px;flex:none;border:2px solid #fff;outline:1px solid #8ea6c6;border-radius:6px;display:grid;place-items:center;color:#fff;font-weight:bold;font-size:20px;text-shadow:1px 1px #0005}
+.foto.mini{width:36px;height:36px;font-size:13px;border-width:1px}
+.av{background-image:url(assets/avatares.jpg)!important;background-size:500% 500%!important;background-repeat:no-repeat;color:transparent!important;text-shadow:none!important}
+.linea .quien .av{display:inline-block;width:22px;height:22px;border-radius:4px;vertical-align:middle;margin-right:6px;outline:1px solid #8ea6c6}
+.animales{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;max-height:52vh;overflow:auto;padding:4px;margin:10px 0}
+.animal{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;min-height:44px;background:#fff;border:1px solid var(--borde);border-radius:6px;font:inherit;font-size:12px;cursor:pointer;text-align:center}
+.animal .foto{width:64px;height:64px}
+.animal[aria-pressed=true]{border:2px solid var(--azul);background:#eaf1fc;font-weight:bold}
+.animal:disabled{opacity:.45;cursor:not-allowed}
+.animal small{color:var(--gris);font-size:11px}
+.animal .anom{display:block!important;visibility:visible!important;opacity:1!important;color:#1b1b1b!important;-webkit-text-fill-color:#1b1b1b!important;font-size:12px!important;line-height:1.25!important;min-height:15px}
+#nombreDlg{max-width:620px}
+
+.stage{position:relative;width:100%;aspect-ratio:1/1;cursor:pointer;background:radial-gradient(circle at 50% 40%,#fff 0%,#e9f2fd 70%);border:1px solid var(--borde)}
+.stage .sombra{display:none}
+.rig{position:absolute;inset:0}
+.rig img{position:absolute;display:block}
+.stage .cap{position:absolute;left:0;right:0;bottom:4px;text-align:center;color:var(--gris);font-size:11px;pointer-events:none}
+@media(max-width:760px){.stage{max-width:300px;margin:0 auto}}
+
+.grupo{margin:0;padding:6px 0;list-style:none}
+.grupo h3{margin:0;padding:4px 10px;font-size:12px;color:var(--azul);font-weight:bold}
+.contacto{display:flex;gap:8px;align-items:center;width:100%;min-height:44px;padding:4px 10px;border:1px solid transparent;background:none;text-align:left}
+.contacto:hover{background:#eef4fd;border-color:#c5d7f2}
+.contacto[aria-current=true]{background:#d6e5fb;border-color:#8fb0e3}
+.contacto span{flex:1}
+.contacto small{display:block;color:var(--gris)}
+.contacto .n{flex:none;background:var(--rojo);color:#fff;border-radius:9px;padding:0 6px;font-size:11px;font-weight:bold}
+.contacto.nuevo b{color:var(--rojo)}
+.contacto .punto{flex:none;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#b8f5a0,#2c9a2c);border:1px solid #1d6b1d}
+
+.vista{display:flex;flex-direction:column;min-height:560px}
+.vhead{display:flex;gap:12px;align-items:center;padding:10px 12px;background:linear-gradient(#f4f8fe,#dfe9f8);border-bottom:1px solid var(--borde)}
+.vhead h2{margin:0;font-size:16px}
+.vhead small{display:block;color:var(--gris)}
+.vbody{flex:1;padding:14px 16px}
+.vbody h2{font-size:18px;margin:0 0 6px;color:var(--azul)}
+.vbody p{margin:0 0 12px}
+.chatbox{display:flex;flex-direction:column;flex:1}
+.chat{flex:1;min-height:300px;max-height:420px;overflow-y:auto;padding:10px 14px;background:#fff;border-bottom:1px solid var(--borde)}
+.linea{margin:0 0 10px}
+.linea .quien{color:var(--gris)}
+.linea .quien b{color:#1d3f8f}
+.linea.mia .quien b{color:#8a1d6b}
+.linea .txt{margin:2px 0 0 14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.linea.zumbido{color:var(--rojo);font-weight:bold}
+.foto.conFoto{color:transparent!important;text-shadow:none!important;background-size:cover!important;background-position:center!important}
+.stk{display:inline-block;width:110px;height:110px;background:url(assets/stickers.jpg) no-repeat;background-size:400% 400%}
+.linea .stk{margin:4px 0 0 14px}
+.linea canvas.dib{display:block;margin:4px 0 0 14px;width:170px;height:170px;border:1px solid var(--borde);border-radius:6px;background:#fff}
+.stickers{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:4px}
+.stickers button{border:1px solid transparent;background:#fff;border-radius:8px;padding:2px;cursor:pointer;min-height:44px}
+.stickers button:hover,.stickers button:focus-visible{border-color:var(--azul);background:#eaf1fc}
+.stickers .stk{width:72px;height:72px}
+.stickers img,.linea img.stk{display:block;width:72px;height:72px;object-fit:contain;background:none}
+.linea img.stk{width:110px;height:110px}
+.stickers .propio{position:relative}
+.stickers .quitar{position:absolute;top:-4px;right:-4px;width:24px;height:24px;min-height:0;padding:0;border-radius:50%;background:#c8102e;color:#fff;font-weight:bold;line-height:20px;border:2px solid #fff}
+.stkSub{margin:10px 4px 4px;font-size:12px;color:var(--gris)}
+#lienzo{display:block;width:100%;max-width:320px;aspect-ratio:1;margin:0 auto;border:1px solid var(--borde);border-radius:6px;background:#fff;touch-action:none;cursor:crosshair}
+.colores{display:flex;gap:8px;justify-content:center;margin:10px 0;flex-wrap:wrap}
+.colores button{width:32px;height:32px;border-radius:50%;border:2px solid #fff;outline:1px solid #8ea6c6;cursor:pointer}
+.colores button[aria-pressed=true]{outline:3px solid var(--azul)}
+.aviso{color:var(--gris);font-style:italic;margin:0 0 10px}
+.redactar{padding:8px;background:#f4f8fe}
+.herr{display:flex;gap:6px;margin-bottom:6px;align-items:center;flex-wrap:wrap}
+.herr .btn{min-height:28px;padding:2px 10px;font-weight:normal}
+.redactar form{display:flex;gap:8px;align-items:stretch}
+.redactar textarea{height:64px}
+.redactar form .btn{min-width:90px}
+.est{font-size:12px;color:var(--gris);margin-top:4px;min-height:16px}
+.temblor{animation:temblor .5s}
+@keyframes temblor{0%,100%{transform:translate(0)}20%{transform:translate(-8px,3px)}40%{transform:translate(8px,-3px)}60%{transform:translate(-6px,2px)}80%{transform:translate(6px,-2px)}}
+@media(prefers-reduced-motion:reduce){.temblor{animation:none}}
+
+.regalo{width:150px;height:150px;margin:18px auto;border-radius:10px;background:linear-gradient(135deg,#2c9a2c,#156615);position:relative;border:2px solid #0d4d0d;cursor:pointer}
+.regalo::before{content:"";position:absolute;left:calc(50% - 12px);top:0;bottom:0;width:24px;background:#ffcf3f}
+.regalo::after{content:"";position:absolute;top:calc(50% - 12px);left:0;right:0;height:24px;background:#ffcf3f}
+.centro{text-align:center}
+.carta dt{font-weight:bold;color:var(--azul);margin-top:8px}
+.carta dd{margin:2px 0 0;white-space:pre-wrap}
+.caja{border:1px solid var(--borde);background:#fffdf3;padding:10px 12px;margin:10px 0}
+label{display:block;font-weight:bold;margin:12px 0 4px}
+.form textarea{height:70px;resize:vertical}
+.fila{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.ok{color:var(--verde);font-weight:bold}.err{color:var(--rojo);font-weight:bold}
+
+.people{list-style:none;padding:0;margin:8px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}
+.people li{display:flex;align-items:center;gap:8px;border:1px solid #c5d7f2;padding:6px 8px;background:#f8fbff}
+.people li span{flex:1;overflow-wrap:anywhere}
+.people li small{display:block;color:var(--gris)}
+.hits{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:4px}
+.hits button{width:100%;display:flex;gap:8px;align-items:center;text-align:left;border:1px solid #c5d7f2;background:#fff;padding:4px 8px;min-height:40px}
+.hits button:hover{background:#eef4fd}
+.hits small{color:var(--gris)}
+.count{font-size:40px;font-weight:bold;color:var(--azul);line-height:1}
+
+.gate{max-width:460px;margin:60px auto}
+.login .vbody{text-align:center;padding:24px 28px 28px}
+.login .logo{width:84px;height:84px;margin:0 auto 10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff59a,#ffc400 60%,#e09a00);border:2px solid #8a5d00;box-shadow:inset -6px -8px 0 #0001}
+.login h2{color:var(--azul);font-size:20px;margin:0 0 4px}
+.login form{text-align:left;max-width:300px;margin:16px auto 0}
+.login .btn{width:100%;margin-top:12px;min-height:40px}
+.globo{position:absolute;left:50%;top:6px;transform:translate(-50%,6px);max-width:90%;padding:6px 12px;background:#fffff0;border:1px solid #6b7f99;border-radius:12px;font-weight:bold;font-size:13px;text-align:center;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:2;box-shadow:2px 2px 0 #0002}
+.globo::after{content:"";position:absolute;left:50%;bottom:-7px;width:12px;height:12px;background:#fffff0;border-right:1px solid #6b7f99;border-bottom:1px solid #6b7f99;transform:translateX(-50%) rotate(45deg)}
+.globo.ver{opacity:1;transform:translate(-50%,0)}
+.shh{position:fixed;right:16px;bottom:16px;width:250px;z-index:50;background:linear-gradient(180deg,#fff,#e8f0fb);border:1px solid #6b7f99;border-radius:6px 6px 0 0;box-shadow:2px 2px 8px #0004;transform:translateY(140%);transition:transform .35s ease;font-size:12px}
+.shh.ver{transform:translateY(0)}
+.shh .bar{font-size:11px;padding:3px 8px}
+.shh .cuerpo{display:flex;gap:10px;align-items:center;padding:10px 12px}
+.shh img{width:44px;height:44px;object-fit:contain}
+.shh b{display:block;font-size:13px;margin-bottom:2px}
+@media (prefers-reduced-motion:reduce){.shh{transition:none}}
+/* sobre */
+.sobre{position:relative;width:260px;height:170px;margin:30px auto 18px;perspective:800px;cursor:pointer}
+.sobre .fondo{position:absolute;inset:0;background:#d9b98a;border:1px solid #9c7b4a;border-radius:4px}
+.sobre .tarjeta{position:absolute;left:14px;right:14px;top:10px;height:150px;background:#fff;border:1px solid #c9c9c9;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;text-align:center;transition:transform .7s cubic-bezier(.2,.9,.3,1.2) .45s;z-index:1}
+.sobre .tarjeta small{color:var(--gris)}
+.sobre .tarjeta b{font-size:18px;color:var(--azul)}
+.sobre .bolsillo{position:absolute;inset:0;z-index:2;border-radius:4px;overflow:hidden;pointer-events:none}
+.sobre .bolsillo::before{content:"";position:absolute;left:0;bottom:0;border-left:130px solid #e6c899;border-right:130px solid #e6c899;border-top:85px solid transparent;border-bottom:85px solid #efd5ab}
+.sobre .solapa{position:absolute;left:0;right:0;top:0;height:0;border-left:130px solid transparent;border-right:130px solid transparent;border-top:95px solid #cfae7c;transform-origin:top;transition:transform .5s ease-in;z-index:3;filter:drop-shadow(0 2px 1px #0002)}
+.sobre .sello{position:absolute;left:calc(50% - 18px);top:72px;width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e84a5f,#a10d22);z-index:4;transition:opacity .2s;box-shadow:0 1px 2px #0004}
+.sobre.abierto .solapa{transform:rotateX(180deg);z-index:0}
+.sobre.abierto .sello{opacity:0}
+.sobre.abierto .tarjeta{transform:translateY(-118px);z-index:2}
+.sobre.abierto .bolsillo{z-index:3}
+#sobreDlg{max-width:420px;width:calc(100% - 24px)}
+#sobreDlg .vbody{text-align:center;padding-top:60px}
+@media(prefers-reduced-motion:reduce){.sobre *{transition:none!important}}
+dialog{border:1px solid #0b3a9e;border-radius:8px 8px 4px 4px;padding:0;max-width:400px;background:#ece9d8;box-shadow:0 10px 30px #0006}
+dialog::backdrop{background:#0006}
+dialog .vbody{background:#fff;margin:8px;border:1px solid var(--borde)}
+</style>
+</head>
+<body>
+
+<div data-view="cargando" class="win gate"><div class="bar"><span class="patito"></span>Chronín secreto</div><div class="vbody"><p>Conectando con el taller de Chronín pascuero...</p></div></div>
+<div data-view="sin" class="win gate" hidden><div class="bar"><span class="patito"></span>Inicia sesión para jugar</div><div class="vbody"><p>Para ver tu sobre necesitas tu sesión de claude.ai abierta.</p><ol style="margin:8px 0 0 18px;padding:0;line-height:1.6"><li>Toca <b>Sign in</b>, arriba a la derecha.</li><li>Entra con tu Google de AgendaPro.</li><li>Vuelve a abrir este link.</li></ol><p style="margin-top:8px">Si lo abriste desde Slack en el teléfono, cópialo y ábrelo en el navegador donde usas claude.ai.</p></div></div>
+<div data-view="fuera" class="win gate" hidden><div class="bar"><span class="patito"></span>Este juego es del equipo</div><div class="vbody"><p>Solo se entra con una cuenta <b>@agendapro.com</b>. Entra a claude.ai con tu correo de AgendaPro y vuelve a abrir el link.</p><p id="fueraMail" style="color:var(--gris)"></p></div></div>
+<div data-view="nolista" class="win gate" hidden><div class="bar"><span class="patito"></span>No estás en la lista</div><div class="vbody"><p>Tu correo no está entre las personas del sorteo. Si crees que es un error, avísale a Caro.</p><p id="nolistaMail" style="color:var(--gris)"></p></div></div>
+
+<div data-view="login" class="win gate login" hidden><div class="bar"><span class="patito"></span>Chronín secreto: iniciar sesión</div>
+  <div class="vbody"><div class="logo" aria-hidden="true"></div><h2>Chronín secreto</h2><p>El amigo secreto del equipo</p>
+    <form id="loginForm"><label for="loginMail">Correo electrónico</label><input id="loginMail" type="email" autocomplete="email" placeholder="nombre@agendapro.com" required>
+      <button class="btn go">Iniciar sesión</button><p class="est" id="loginEst" role="status"></p></form></div></div>
+
+<div data-view="solo" class="win gate" hidden><div class="bar"><span class="patito"></span>Chronín secreto</div>
+  <div class="vbody"><div class="logo" aria-hidden="true"></div><h2 id="soloHola">Hola.</h2><p id="soloTxt">Tu sobre está listo.</p>
+    <div class="fila" style="justify-content:center"><button class="btn go" type="button" id="soloBtn">Abrir mi sobre</button></div>
+    <p class="est" style="margin-top:14px">El chat no está disponible en este momento. Vuelve a abrir el link en un rato.</p></div></div>
+
+<div data-view="app" class="win" id="ventana" hidden>
+  <div class="bar"><span class="patito"></span>Chronín secreto<small id="barEstado"></small></div>
+  <div class="cuerpo">
+    <aside class="lado">
+      <div class="yo">
+        <div class="foto" id="yoFoto"></div>
+        <div><b id="yoNick"></b><small class="estado" id="yoEstado">(En línea)</small><small id="yoMail"></small><button class="btn cambiar" type="button" id="cambiarNombre">Elegir mi nombre secreto</button></div>
+      </div>
+      <div class="stage" id="stage" title="Tócalo" role="img" aria-label="Chronín, un pato con lentes de sol y gorro de navidad, bailando">
+        <div class="sombra"></div><div class="rig" id="rig"></div><div class="cap">Chronín pascuero baila. Tócalo.</div>
+      </div>
+      <nav class="panel" aria-label="Contactos">
+        <div class="grupo"><h3>Sala general</h3>
+          <button class="contacto" data-v="general"><span class="punto"></span><span><b>Todos en la oficina</b><small>Chat con nombres secretos</small></span><span class="n" id="nGeneral" hidden></span></button>
+        </div>
+        <div class="grupo"><h3>Mi amigo secreto</h3>
+          <button class="contacto" data-v="amigo"><span class="punto"></span><span><b id="cAmigo">???</b><small id="cAmigoSub"></small></span><span class="n" id="nAmigo" hidden></span></button>
+        </div>
+        <div class="grupo"><h3>Quien me regala</h3>
+          <button class="contacto" data-v="santa"><span class="punto"></span><span><b id="cSanta">Personaje anónimo</b><small id="cSantaSub"></small></span><span class="n" id="nSanta" hidden></span></button>
+        </div>
+        <div class="grupo"><h3>Chronín pascuero</h3>
+          <button class="contacto" data-v="carta"><span class="punto"></span><span><b>Mi carta a Chronín pascuero</b><small>Lo que te gustaría recibir</small></span></button>
+          <button class="contacto" data-v="org" id="liOrg" hidden><span class="punto"></span><span><b>Organizar el sorteo</b><small>Solo tú ves esto</small></span></button>
+        </div>
+      </nav>
+    </aside>
+
+    <section class="panel vista" data-vista="amigo">
+      <div class="vhead"><div class="foto mini" id="amFoto"></div><div><h2 id="amTit">Mi amigo secreto</h2><small id="amSub"></small></div></div>
+      <div class="vbody" id="amSinSorteo"><h2>Todavía no hay sorteo</h2><p>Cuando Caro haga el sorteo, aquí vas a descubrir a quién le regalas. Mientras, escribe tu carta a Chronín pascuero.</p><button class="btn go" data-ir="carta">Escribir mi carta</button></div>
+      <div class="vbody centro" id="amRevelar" hidden><h2>Te llegó un sobre</h2><p>Adentro está tu amigo secreto. Asegúrate de que nadie esté mirando tu pantalla.</p><div class="sobre" id="sobreMini" aria-hidden="true"><div class="fondo"></div><div class="bolsillo"></div><div class="solapa"></div><div class="sello"></div></div><button class="btn go" id="revelarBtn">Abrir el sobre</button></div>
+      <div class="chatbox" id="amChat" hidden>
+        <div class="chat" id="chatAmigo" aria-live="polite"></div>
+        <div class="redactar">
+          <div class="herr"><button class="btn" id="zAmigo" type="button">Enviar un zumbido</button><button class="btn" type="button" id="verCarta">Ver su carta</button><button class="btn" type="button" data-stk="amigo">Stickers</button><button class="btn" type="button" data-dib="amigo">Dibujar</button></div>
+          <form id="fAmigo"><textarea id="tAmigo" maxlength="500" aria-label="Mensaje para tu amigo secreto" placeholder="Escribe una pista. Le llega con tu personaje, sin tu nombre."></textarea><button class="btn go">Enviar</button></form>
+          <div class="est" id="eAmigo" role="status"></div>
+        </div>
+      </div>
+      <div class="vbody" id="amCarta" hidden></div>
+    </section>
+
+    <section class="panel vista" data-vista="general" hidden>
+      <div class="vhead"><div class="foto mini" id="genFoto"></div><div><h2>Sala general</h2><small>Todos escriben con su nombre secreto. Nadie sabe quién es quién.</small></div></div>
+      <div class="vbody" id="genSinNombre"><h2>Elige tu nombre secreto para entrar</h2><p>En la sala general todos escriben con su nombre secreto, el mismo con que te ve tu amigo secreto.</p><button class="btn go" type="button" id="genElegir">Elegir mi nombre secreto</button></div>
+      <div class="chatbox" id="genChat" hidden>
+        <div class="chat" id="chatGeneral" aria-live="polite"></div>
+        <div class="redactar">
+          <div class="herr"><button class="btn" type="button" data-stk="general">Stickers</button><button class="btn" type="button" data-dib="general">Dibujar</button></div>
+          <form id="fGeneral"><textarea id="tGeneral" maxlength="500" aria-label="Mensaje para la sala general" placeholder="Escribe a todos. Sale con tu nombre secreto."></textarea><button class="btn go">Enviar</button></form>
+          <div class="est" id="eGeneral" role="status"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel vista" data-vista="santa" hidden>
+      <div class="vhead"><div class="foto mini" id="saFoto"></div><div><h2 id="saTit">Personaje anónimo</h2><small>Te regala a ti. ¿Adivinas quién es?</small></div></div>
+      <div class="vbody" id="saSinSorteo"><h2>Todavía no hay sorteo</h2><p>Cuando Caro haga el sorteo, aquí te va a escribir quien te regala, con un personaje anónimo.</p></div>
+      <div class="chatbox" id="saChat" hidden>
+        <div class="chat" id="chatSanta" aria-live="polite"></div>
+        <div class="redactar">
+          <div class="herr"><button class="btn" id="zSanta" type="button">Enviar un zumbido</button><button class="btn" type="button" data-stk="santa">Stickers</button><button class="btn" type="button" data-dib="santa">Dibujar</button></div>
+          <form id="fSanta"><textarea id="tSanta" maxlength="500" aria-label="Mensaje para quien te regala" placeholder="Respóndele. Puedes tantear quién es."></textarea><button class="btn go">Enviar</button></form>
+          <div class="est" id="eSanta" role="status"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel vista" data-vista="carta" hidden>
+      <div class="vhead"><div><h2>Mi carta a Chronín pascuero</h2><small>Tu amigo secreto la lee para elegir tu regalo</small></div></div>
+      <div class="vbody">
+        <form id="cartaForm" class="form">
+          <label for="cGusta">Me encanta...</label>
+          <textarea id="cGusta" maxlength="600" placeholder="El café de grano, las plantas, los libros de misterio"></textarea>
+          <label for="cNo">Mejor no me regales...</label>
+          <textarea id="cNo" maxlength="400" placeholder="Chocolate con almendras, tazas (tengo veinte)"></textarea>
+          <label for="cMas">Algo más para Chronín</label>
+          <textarea id="cMas" maxlength="600" placeholder="Talla, colores favoritos o lo que este año te haría feliz"></textarea>
+          <div class="fila"><button class="btn go">Guardar carta</button><span id="cartaEst" role="status"></span></div>
+        </form>
+      </div>
+    </section>
+
+    <section class="panel vista" data-vista="org" hidden>
+      <div class="vhead"><div><h2>Organizar el sorteo</h2><small>Cada persona ve solo a quién le regala</small></div></div>
+      <div class="vbody">
+        <div class="count" id="oCount">0</div><div style="color:var(--gris)">personas en la lista, de <span id="oTotal">14</span></div>
+        <form id="agregarForm">
+          <label for="agNombre">Agregar persona</label>
+          <div class="fila"><input id="agNombre" placeholder="Nombre" autocomplete="off" required><input id="agMail" type="email" placeholder="correo@agendapro.com" autocomplete="off" required><button class="btn" type="submit">Agregar</button></div>
+        </form>
+        <h2 style="margin-top:18px">Sorteo</h2>
+        <p>Arma una sola ronda con todos: nadie se saca a sí mismo y no quedan parejas que se regalen entre ellas. Después cada uno elige su animal secreto para chatear.</p>
+        <div class="fila"><button class="btn go" id="sortearBtn">Hacer el sorteo</button><span id="oEst" role="status"></span></div>
+        <h2 style="margin-top:18px">En la lista</h2>
+        <ul class="people" id="oGente"></ul>
+        <p class="est" id="oPend" role="status"></p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<dialog id="sobreDlg" aria-labelledby="sobreTit"><div class="bar"><span class="patito"></span><span id="sobreTit">Tu amigo secreto</span></div><div class="vbody">
+  <div class="sobre" id="sobre"><div class="fondo"></div><div class="tarjeta"><small>Tu amigo secreto es</small><div class="foto" id="sobreFoto"></div><b id="sobreNombre"></b></div><div class="bolsillo"></div><div class="solapa"></div><div class="sello"></div></div>
+  <p id="sobreTxt">Toca el sobre para abrirlo.</p><div class="fila" style="justify-content:center"><button class="btn go" id="sobreBtn">Abrir</button></div></div></dialog>
+<dialog id="stkDlg" aria-labelledby="stkTit"><div class="bar"><span class="patito"></span><span id="stkTit">Manda un sticker</span></div><div class="vbody">
+  <div class="stickers" id="stickers" role="group" aria-label="Stickers de Chronín"></div>
+  <p class="stkSub">Los del equipo. Nadie ve quién los subió.</p>
+  <div class="stickers" id="stickersEq" role="group" aria-label="Stickers del equipo"></div>
+  <p class="stkSub" id="stkEqVacio">Todavía no hay. Sube el primero.</p>
+  <input type="file" id="stkFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+  <div class="est" id="stkEst" role="status"></div>
+  <div class="fila" style="justify-content:flex-end"><button class="btn" type="button" id="stkSubir">Subir un sticker</button> <button class="btn" type="button" id="stkNo">Cerrar</button></div></div></dialog>
+<dialog id="dibDlg" aria-labelledby="dibTit"><div class="bar"><span class="patito"></span><span id="dibTit">Haz un dibujo</span></div><div class="vbody">
+  <canvas id="lienzo" width="512" height="512" aria-label="Lienzo para dibujar"></canvas>
+  <div class="colores" id="colores" role="group" aria-label="Colores"></div>
+  <div class="fila" style="justify-content:space-between"><button class="btn" type="button" id="dibBorrar">Borrar</button><span><button class="btn" type="button" id="dibNo">Cancelar</button> <button class="btn go" type="button" id="dibOk">Enviar dibujo</button></span></div></div></dialog>
+<dialog id="nombreDlg" aria-labelledby="nombreTit"><div class="bar"><span class="patito"></span><span id="nombreTit">Elige tu nombre secreto</span></div><div class="vbody">
+  <p>Así te ven tu amigo secreto y todos en la sala general. Nadie sabe que eres tú. Cada animal lo puede tener una sola persona.</p>
+  <form id="nombreForm"><div class="animales" id="animales" role="group" aria-label="Animales"></div>
+  <p class="est" id="nombreEst" role="status"></p>
+  <div class="fila"><button class="btn go" id="nombreOk">Elegir</button><button class="btn" type="button" id="nombreNo">Ahora no</button></div></form></div></dialog>
+<dialog id="dlg"><div class="bar"><span class="patito"></span><span id="dTit"></span></div><div class="vbody"><p id="dTxt"></p><div class="fila"><button class="btn go" id="dOk"></button><button class="btn" id="dNo">Cancelar</button></div></div></dialog>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const ANIMALES=['Langosta Mañosa', 'Calamar Sentimental', 'Chinche Copuchenta', 'Avestruz Despeinada', 'Paloma Regalona', 'Lombriz Dramática', 'Mosquito Ansioso', 'Cucaracha Elegante', 'Jabalí Friolento', 'Medusa Enamorada', 'Bagre Sospechoso', 'Hormiga Floja', 'Piojo Saltarín', 'Gaviota Glotona', 'Polilla Trasnochada', 'Ajolote Coqueto', 'Garrapata Cariñosa', 'Mosca Porfiada', 'Rata Tacaña', 'Erizo de Mar Gruñón', 'Cangrejo Distraído', 'Murciélago Asustadizo', 'Gusano Creído', 'Ornitorrinco Confundido', 'Tiuque Patudo'];
+let db=null,user=null,meId=null,uid=null,isOwner=false,miMail='';
+const K=m=>'p-'+(m||'').toLowerCase().split('@')[0].replace(/[^a-z0-9]/g,'');
+let lista={},prof={},estado=null,target=null,miAlias='',aliasSorteo='',miNombre='',nombres={},santaAlias='',visto=false,unAmigo=null,cartaAmigo=null;
+let faltanInv=[],invRaw=[],msgGeneral={},sincronizando=false,miAvatar=null,santaAv=null,elegido=null;
+let msgAmigo={},msgSanta={},vista='amigo';
+const cargado=Date.now();
+
+const show=v=>{for(const e of document.querySelectorAll('[data-view]'))e.hidden=e.dataset.view!==v};
+const colors=['#d03a3a','#2f7d32','#e08a1e','#2f6fb3','#7a3fa0','#1f8a8a','#b0306a','#5a6b1f'];
+const colorOf=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return colors[h%colors.length]};
+const initials=n=>(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const mailOf=id=>(prof[id]&&prof[id].email)||(lista[id]&&lista[id].m)||'';
+const normN=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const mismoNombre=(inv,real)=>{const a=normN(inv).split(/\s+/),b=normN(real).split(/\s+/);if(!a[0]||!b[0])return false;
+  if(normN(inv)===normN(real))return true;
+  return a.length>1&&b.includes(a[a.length-1])&&b[0].slice(0,3)===a[0].slice(0,3)};
+const nameOf=id=>(prof[id]&&prof[id].name)||(mailOf(id)&&mailOf(id).split('@')[0])||'Alguien del equipo';
+const hora=ts=>new Date(ts).toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'});
+const fmt=ts=>new Date(ts).toLocaleString('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const FOTOS={carolinaaranibar:'caro',rbitran:'rorro',rodrigo:'rodri',gonzalodespirito:'gonza',sofialatham:'sofi',matiascanovas:'matiasc',matiashernandez:'matiash',luciano:'luci',iansutherland:'ian',yusbeili:'yusbeili',radoslav:'rado',pedro:'pedro',emilio:'emilio'};
+const fotoDe=id=>{const f=FOTOS[(mailOf(id)||'').split('@')[0].toLowerCase()];return f?`assets/fotos/${f}.jpg`:''};
+function foto(e,texto,semilla){e.classList.remove('av','conFoto');const fs=fotoDe(semilla);
+  if(fs){e.style.backgroundPosition='';e.textContent=initials(texto);e.style.background=`url(${fs}) center/cover`;e.classList.add('conFoto');return}e.style.backgroundPosition='';e.textContent=initials(texto);e.style.background=`linear-gradient(135deg,transparent,#0003),${colorOf(semilla)}`}
+function fotoAnimal(e,i,texto){if(i==null||i<0||i>=ANIMALES.length){foto(e,texto||'?',texto||'x');return}
+  e.style.background='';e.textContent=initials(ANIMALES[i]);e.classList.add('av');e.style.backgroundPosition=`${(i%5)*25}% ${Math.floor(i/5)*25}%`;e.setAttribute('aria-hidden','true')}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function ask(t,txt,ok){return new Promise(r=>{const d=$('#dlg');$('#dTit').textContent=t;$('#dTxt').textContent=txt;$('#dOk').textContent=ok;
+  const done=v=>{d.close();$('#dOk').onclick=$('#dNo').onclick=null;r(v)};$('#dOk').onclick=()=>done(true);$('#dNo').onclick=()=>done(false);d.showModal()})}
+const leido=k=>{try{return +localStorage.getItem('chronin-leido-'+meId+'-'+k)||0}catch(e){return 0}};
+const marcar=(k,ts)=>{try{localStorage.setItem('chronin-leido-'+meId+'-'+k,String(ts))}catch(e){}};
+
+function abrir(v,mover=true){
+  vista=v;
+  for(const s of document.querySelectorAll('[data-vista]'))s.hidden=s.dataset.vista!==v;
+  for(const b of document.querySelectorAll('.contacto'))b.setAttribute('aria-current',b.dataset.v===v);
+  $('#amCarta').hidden=true;
+  render();
+  if(mover&&matchMedia('(max-width:760px)').matches)document.querySelector(`[data-vista=${v}]`).scrollIntoView({behavior:'smooth',block:'start'});
+}
+for(const b of document.querySelectorAll('.contacto'))b.addEventListener('click',()=>{abrir(b.dataset.v);if(b.dataset.v==='amigo'||b.dataset.v==='general')recordar()});
+for(const b of document.querySelectorAll('[data-ir]'))b.addEventListener('click',()=>abrir(b.dataset.ir));
+
+async function resolve(){}
+
+const lineas=(doc,mios,suyos)=>Object.keys(doc||{}).filter(k=>k.startsWith(mios)||k.startsWith(suyos))
+  .map(k=>({...doc[k],mia:k.startsWith(mios)})).filter(m=>m&&m.ts).sort((a,b)=>a.ts-b.ts);
+
+function pintarChat(box,list,yo,otro,vacio){
+  const abajo=box.scrollHeight-box.scrollTop-box.clientHeight<40;
+  box.textContent='';
+  if(!list.length){box.append(el('p','aviso',vacio));return}
+  for(const m of list){
+    if(m.z){box.append(el('p','linea zumbido',m.mia?`Enviaste un zumbido. (${hora(m.ts)})`:`${m.a||otro} te envió un zumbido. (${hora(m.ts)})`));continue}
+    const p=el('div','linea'+(m.mia?' mia':''));
+    const q=el('div','quien');if(m.i!=null){const f=el('span','av');f.style.backgroundPosition=`${(m.i%5)*25}% ${Math.floor(m.i/5)*25}%`;q.append(f)}
+    q.append(el('b',null,m.mia?yo:(m.a||otro)),document.createTextNode(` dice (${hora(m.ts)}):`));
+    p.append(q);
+    if(m.sc){const im=stkImg(m.sc);if(im){im.className='stk';p.append(im)}else p.append(el('div','txt','(Sticker borrado)'))}
+    else if(m.s!=null){const s=el('span','stk');posStk(s,m.s);s.setAttribute('role','img');s.setAttribute('aria-label','Sticker de Chronín');p.append(s)}
+    else if(m.d){const c=el('canvas','dib');c.width=c.height=340;c.setAttribute('role','img');c.setAttribute('aria-label','Dibujo');pintarDibujo(c,m.d);p.append(c)}
+    else p.append(el('div','txt',m.t));
+    box.append(p);
+  }
+  if(abajo||list.length<6)box.scrollTop=box.scrollHeight;
+}
+
+function render(){
+  if(!meId||sinSes)return;
+  const enLista=!!lista[meId];
+  if(!enLista&&!isOwner){$('#nolistaMail').textContent=miMail?`Entraste como ${miMail}.`:'';show('nolista');return}
+  show('app');
+  const hecho=!!(estado&&estado.sorteado);
+  const yoNick=miAlias||nameOf(meId);
+  $('#yoNick').textContent=yoNick;if(miAvatar!=null)fotoAnimal($('#yoFoto'),miAvatar);else foto($('#yoFoto'),yoNick,meId);
+  $('#yoEstado').textContent=miAlias?'(En línea) Tu nombre secreto':'(En línea)';
+  $('#cambiarNombre').textContent=miNombre?'Cambiar mi nombre secreto':'Elegir mi nombre secreto';
+  $('#yoMail').textContent=miAlias?nameOf(meId)+' · '+miMail:miMail;
+  $('#barEstado').textContent=!enLista?'Agrégate a la lista para jugar':!hecho?'Esperando el sorteo':'Sorteo listo';
+  $('#liOrg').hidden=!isOwner;
+
+  const listo=hecho&&!!target,abierto=listo&&visto,conCarta=!$('#amCarta').hidden;
+  $('#cAmigo').textContent=abierto?nameOf(target):listo?'Regalo sin abrir':'???';
+  $('#cAmigoSub').textContent=abierto?'Chatea con tu personaje':listo?'Tócalo para descubrirlo':'Esperando el sorteo';
+  $('#amTit').textContent=abierto?nameOf(target):'Mi amigo secreto';
+  $('#amSub').textContent=abierto?(miAlias?`Le escribes como ${miAlias}: no sabe que eres tú`:'Elige tu nombre secreto para escribirle'):'';
+  $('#amFoto').hidden=!abierto;if(abierto)foto($('#amFoto'),nameOf(target),target);
+  $('#amSinSorteo').hidden=listo;
+  $('#amRevelar').hidden=!(listo&&!visto);
+  $('#amChat').hidden=!abierto||conCarta;
+  if(abierto){
+    const l=lineas(msgAmigo,'m_','r_');
+    pintarChat($('#chatAmigo'),l,`${miAlias||'Tú'} (tú)`,nameOf(target),miAlias?`Todavía no le escribes. Mándale una pista: le llega como ${miAlias}.`:'Elige tu nombre secreto para escribirle.');
+    contador('amigo',l,$('#nAmigo'));
+  }else $('#nAmigo').hidden=true;
+
+  const conSanta=hecho&&!!(estado&&estado.ids&&estado.ids.includes(meId));if(conSanta&&!santaAlias)santaAlias='';
+  $('#cSanta').textContent=santaAlias||'Personaje anónimo';
+  $('#saTit').textContent=santaAlias||'Personaje anónimo';
+  if(conSanta&&santaAv!=null)fotoAnimal($('#saFoto'),santaAv);else foto($('#saFoto'),conSanta?santaAlias:'?',santaAlias||'x');
+  $('#saSinSorteo').hidden=conSanta;$('#saChat').hidden=!conSanta;
+  if(conSanta){
+    const l=lineas(msgSanta,'r_','m_');
+    $('#cSantaSub').textContent=l.some(m=>!m.mia)?'Te escribió':'Todavía no te escribe';
+    pintarChat($('#chatSanta'),l,`${nameOf(meId)} (tú)`,santaAlias||'Personaje anónimo',`${santaAlias||'Quien te regala'} todavía no te escribe. Ya va a llegar.`);
+    contador('santa',l,$('#nSanta'));
+  }else{$('#cSantaSub').textContent='Esperando el sorteo';$('#nSanta').hidden=true}
+  // sala general
+  $('#genSinNombre').hidden=!!miAlias;$('#genChat').hidden=!miAlias;
+  foto($('#genFoto'),'Sala general','sala');
+  const lg=lineasGeneral();
+  if(miAlias)pintarChat($('#chatGeneral'),lg,`${miAlias} (tú)`,'Alguien','Nadie ha escrito todavía. Rompe el hielo.');
+  contador('general',lg,$('#nGeneral'));
+  sincronizarAlias();
+  renderOrg();
+}
+
+const clave=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const misClaves=()=>{try{return new Set(JSON.parse(localStorage.getItem('chronin-mios-'+meId)||'[]'))}catch(e){return new Set()}};
+const guardarMia=k=>{try{const s=misClaves();s.add(k);localStorage.setItem('chronin-mios-'+meId,JSON.stringify([...s]))}catch(e){}};
+function lineasGeneral(){
+  const mias=misClaves();
+  return Object.keys(msgGeneral||{}).filter(k=>k.startsWith('g_')).map(k=>({...msgGeneral[k],mia:mias.has(k)}))
+    .filter(m=>m&&m.ts).sort((a,b)=>a.ts-b.ts);
+}
+function actualizarAlias(){miAlias=miNombre;render()}
+// quien regala lleva su nombre secreto al buzón de su amigo, para que este lo vea
+async function sincronizarAlias(){
+  if(sincronizando||!target||!miAlias||!(estado&&estado.sorteado)||!msgAmigo||(msgAmigo.alias===miAlias&&msgAmigo.av===miAvatar))return;
+  if(!('alias' in msgAmigo)&&!Object.keys(msgAmigo).length)return;
+  sincronizando=true;try{await db.doc('buzon/'+target).update({alias:miAlias,av:miAvatar})}catch(e){}sincronizando=false;
+}
+const ocupado=i=>!!nombres['a'+i]&&i!==miAvatar;
+function abrirNombre(){
+  const d=$('#nombreDlg');$('#nombreEst').textContent='';$('#nombreEst').className='est';
+  elegido=miAvatar;const box=$('#animales');box.textContent='';
+  ANIMALES.forEach((n,i)=>{
+    const b=el('button','animal');b.type='button';b.disabled=ocupado(i);b.setAttribute('aria-pressed',String(i===elegido));
+    const f=el('span','foto');fotoAnimal(f,i);b.append(f,el('span','anom',n));b.setAttribute('aria-label',ocupado(i)?n+', ocupado':n);
+    if(ocupado(i))b.append(el('small',null,'Ocupado'));
+    b.addEventListener('click',()=>{elegido=i;for(const x of box.children)x.setAttribute('aria-pressed',String(x===b))});
+    box.append(b);
+  });
+  try{localStorage.setItem('chronin-nombre-visto-'+meId,'1')}catch(e){}
+  d.showModal();
+}
+async function asegurar(path){try{const s=await db.doc(path).get();if(!s.exists)await db.doc(path).set({creado:Date.now()})}catch(e){}}
+$('#cambiarNombre').addEventListener('click',abrirNombre);
+$('#genElegir').addEventListener('click',abrirNombre);
+$('#nombreNo').addEventListener('click',()=>$('#nombreDlg').close());
+$('#nombreForm').addEventListener('submit',async e=>{
+  e.preventDefault();const est=$('#nombreEst');
+  if(elegido==null){est.className='est err';est.textContent='Toca un animal para elegirlo.';return}
+  if(elegido===miAvatar){$('#nombreDlg').close();return}
+  est.className='est';est.textContent='Guardando...';
+  try{
+    await asegurar('buzon/_nombres');
+    const s=await db.doc('buzon/_nombres').get();nombres=s.exists?s.data():{};
+    if(ocupado(elegido)){est.className='est err';est.textContent='Alguien lo eligió recién. Elige otro.';abrirNombre();return}
+    const cambio={['a'+elegido]:Date.now()};if(miAvatar!=null)cambio['a'+miAvatar]=0;
+    await db.doc('buzon/_nombres').update(cambio);
+    await db.doc('data/users/'+uid+'/nombre').set({n:ANIMALES[elegido],i:elegido,ts:Date.now()});
+    $('#nombreDlg').close();
+  }catch(err){est.className='est err';est.textContent='No se pudo guardar. Intenta de nuevo.'}
+});
+async function enviarGeneral(d){if(typeof d==='string')d={t:d};
+  const k='g_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);const est=$('#eGeneral');
+  est.className='est';est.textContent='Enviando...';
+  try{try{await db.doc('buzon/_general').update({[k]:{a:miAlias,i:miAvatar,...d,ts:Date.now()}})}
+      catch(e){await asegurar('buzon/_general');await db.doc('buzon/_general').update({[k]:{a:miAlias,i:miAvatar,...d,ts:Date.now()}})}
+    guardarMia(k);est.textContent='';render();return true}
+  catch(e){est.className='est err';est.textContent='No se pudo enviar. Intenta de nuevo.';return false}
+}
+$('#fGeneral').addEventListener('submit',async e=>{e.preventDefault();const a=$('#tGeneral'),t=a.value.trim();if(!t||!miAlias)return;
+  const b=$('#fGeneral button');b.disabled=true;if(await enviarGeneral(t))a.value='';b.disabled=false;a.focus()});
+$('#tGeneral').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#fGeneral').requestSubmit()}});
+
+function contador(k,l,badge){
+  const suyos=l.filter(m=>!m.mia);
+  const ultimo=suyos.length?suyos[suyos.length-1].ts:0;
+  const fila=badge.closest('.contacto');
+  if(vista===k&&!document.hidden){if(ultimo)marcar(k,ultimo);badge.hidden=true;fila.classList.remove('nuevo');return}
+  const n=suyos.filter(m=>m.ts>leido(k)).length;
+  badge.hidden=!n;badge.textContent=n;fila.classList.toggle('nuevo',!!n);
+}
+
+function zumbidoNuevo(doc,suyos){
+  const z=Object.keys(doc||{}).filter(k=>k.startsWith(suyos)).map(k=>doc[k]).some(m=>m&&m.z&&m.ts>cargado&&Date.now()-m.ts<15000);
+  if(z){const w=$('#ventana');w.classList.remove('temblor');void w.offsetWidth;w.classList.add('temblor')}
+}
+
+function oEst(t,c){$('#oEst').textContent=t;$('#oEst').className=c||''}
+function renderOrg(){
+  if(!isOwner)return;
+  const ids=Object.keys(lista);
+  $('#oCount').textContent=ids.length;
+  const ul=$('#oGente');ul.textContent='';
+  for(const id of ids.sort((a,b)=>nameOf(a).localeCompare(nameOf(b)))){
+    const li=el('li');const a=el('div','foto mini');foto(a,nameOf(id),id);
+    const s=el('span',null,nameOf(id)+(id===meId?' (tú)':''));s.append(el('small',null,mailOf(id)));
+    const b=el('button','btn','Sacar');b.addEventListener('click',async()=>{
+      if(!await ask('Sacar de la lista',`${nameOf(id)} sale de la lista. Si el sorteo ya se hizo, después hay que rehacerlo.`,'Sacar'))return;
+      try{await guardarInvitados(invRaw.filter(p=>K(p.email)!==id))}catch(e){oEst('No se pudo sacar. Intenta de nuevo.','err')}});
+    li.append(a,s,b);ul.append(li)}
+  if(!ids.length)ul.append(el('li',null,'Todavía no hay nadie. Busca a cada persona arriba.'));
+  const hecho=!!(estado&&estado.sorteado);
+  $('#sortearBtn').textContent=hecho?'Rehacer el sorteo':'Hacer el sorteo';
+  const faltaGente=!hecho&&(faltanInv===null||faltanInv.length>0);
+  $('#sortearBtn').disabled=faltaGente||ids.length<3||ids.length>ANIMALES.length;
+  if(hecho){const cambio=ids.length!==estado.n||ids.some(x=>!(estado.ids||[]).includes(x));
+    oEst(cambio?'La lista cambió desde el sorteo: rehazlo para que todos tengan amigo secreto.':`Sorteo hecho el ${fmt(estado.fecha)} con ${estado.n} personas.`,cambio?'err':'ok')}
+  else if(faltanInv===null)oEst('Buscando a todos en claude.ai...');
+  else if(faltanInv.length)oEst(`Faltan ${faltanInv.length} por encontrar. El sorteo se activa cuando estén todos.`,'err');
+  else oEst(ids.length<3?'Se necesitan al menos 3 personas.':`Listo para sortear entre ${ids.length} personas.`);
+}
+
+function pintarCarta(c){
+  const box=$('#amCarta');box.textContent='';
+  box.append(el('h2',null,`Carta de ${nameOf(target)} a Chronín pascuero`));
+  const caja=el('div','caja carta');
+  if(!c||!(c.gusta||c.no||c.mas))caja.append(el('p',null,'Todavía no escribe su carta. Vuelve a mirar en unos días.'));
+  else{const dl=el('dl');for(const [k,t] of [['gusta','Le encanta'],['no','Mejor no le regales'],['mas','Algo más']])if(c[k])dl.append(el('dt',null,t),el('dd',null,c[k]));caja.append(dl)}
+  const vol=el('button','btn go','Volver al chat');vol.addEventListener('click',()=>{box.hidden=true;render()});
+  box.append(caja,vol);
+}
+$('#verCarta').addEventListener('click',()=>{pintarCarta(cartaAmigo);$('#amCarta').hidden=false;render()});
+
+async function guardarInvitados(inv){await db.doc('estado/invitados').set({lista:inv})}
+$('#agregarForm').addEventListener('submit',async e=>{
+  e.preventDefault();const n=$('#agNombre').value.trim(),m=$('#agMail').value.trim().toLowerCase();
+  if(!n||!/@agendapro\.com$/.test(m)){oEst('Usa un correo de AgendaPro.','err');return}
+  if(invRaw.some(p=>(p.email||'').toLowerCase()===m)){oEst('Ese correo ya está en la lista.','err');return}
+  try{await guardarInvitados([...invRaw,{nombre:n,email:m}]);$('#agNombre').value='';$('#agMail').value='';oEst('')}
+  catch(err){oEst('No se pudo agregar. Intenta de nuevo.','err')}
+});
+
+function seguirAmigo(){
+  if(unAmigo){unAmigo.forEach(f=>typeof f==='function'&&f());unAmigo=null}
+  msgAmigo={};cartaAmigo=null;
+  if(!target)return;
+  unAmigo=[
+    db.doc('buzon/'+target).onSnapshot(s=>{msgAmigo=s.exists?s.data():{};zumbidoNuevo(msgAmigo,'r_');render()},()=>{}),
+    db.doc('buzon/carta-'+target).onSnapshot(s=>{cartaAmigo=s.exists?s.data():null;if(!$('#amCarta').hidden)pintarCarta(cartaAmigo)},()=>{})
+  ];
+}
+
+function iniciarSesion(){
+  const valido=m=>/@agendapro\.com$/.test(m)&&!!lista[K(m)]&&!!SOBRES[K(m)]&&!!lista[abrirCon(SOBRES[K(m)],m)];
+  // claude.ai ya sabe con qué cuenta de Google entró la persona: si la da, se entra directo
+  if(false){const m=miMail.toLowerCase();if(valido(m)){try{localStorage.setItem('chronin-correo',m)}catch(e){}return Promise.resolve(K(m))}
+    if(!isOwner){$('#nolistaMail').textContent=`Entraste como ${miMail}.`;show('nolista');return new Promise(()=>{})}}
+  try{const g=localStorage.getItem('chronin-correo');if(g&&valido(g)&&(!miMail||g===miMail.toLowerCase()))return Promise.resolve(K(g))}catch(e){}
+  show('login');setTimeout(()=>$('#loginMail').focus(),50);
+  return new Promise(ok=>{
+    $('#loginForm').addEventListener('submit',e=>{
+      e.preventDefault();const v=$('#loginMail').value.trim().toLowerCase();const est=$('#loginEst');
+      if(!/@agendapro\.com$/.test(v)){est.className='est err';est.textContent='Usa tu correo de AgendaPro.';return}
+      if(miMail&&v!==miMail.toLowerCase()){est.className='est err';est.textContent='Ese no es el correo de tu cuenta. Entraste a claude.ai con otro correo de AgendaPro.';return}
+      if(!valido(v)){est.className='est err';est.textContent='Ese correo no está en la lista del Chronín secreto. Revisa que esté bien escrito.';return}
+      try{localStorage.setItem('chronin-correo',v)}catch(_){}
+      est.className='est';est.textContent='Iniciando sesión...';show('cargando');ok(K(v));
+    });
+  });
+}
+
+// Sorteo del 16-12 guardado en la página, para quien entra sin sesión de claude.ai. Cada sobre se abre con el correo de su dueño.
+const EQUIPO=[{"k": "p-carolinaaranibar", "n": "Caro Aranibar"}, {"k": "p-rbitran", "n": "Rodrigo Bitran"}, {"k": "p-rodrigo", "n": "Rodri Monsalve"}, {"k": "p-gonzalodespirito", "n": "Gonzalo De Spírito"}, {"k": "p-sofialatham", "n": "Sofía Latham"}, {"k": "p-matiascanovas", "n": "Matías Cánovas"}, {"k": "p-matiashernandez", "n": "Matias Hernandez"}, {"k": "p-luciano", "n": "Luciano Encalada"}, {"k": "p-iansutherland", "n": "Ian Sutherland"}, {"k": "p-yusbeili", "n": "Yusbeili Navarro"}, {"k": "p-radoslav", "n": "Rado Yuras"}, {"k": "p-pedro", "n": "Pedro Grand"}, {"k": "p-milagrosgago", "n": "Mili Gago"}, {"k": "p-javieramartinez", "n": "Javi Martinez"}, {"k": "p-emilio", "n": "Emilio Latorre"}];
+const SOBRES={"p-carolinaaranibar": "E0wfDhgADxICEw8BHwMS", "p-rbitran": "Ak8AFRwSGzQJAhcCBQ8U", "p-rodrigo": "AkIUFw0VAA==", "p-gonzalodespirito": "F0ICDwIFDgoK", "p-sofialatham": "A0IFCBMDDR0GAAwyAAkMDAUT", "p-matiascanovas": "HUwNHBIRBggCBg==", "p-matiashernandez": "HUwZAA0SDxcdHQYPAwo=", "p-luciano": "HFgQBgcHDiwAEw0PCQ==", "p-iansutherland": "GUwLHhwYAQo=", "p-yusbeili": "CVgZAxMACRshDAYXGg0PFQg=", "p-radoslav": "AkwWABceCBEv", "p-pedro": "AEgDHQE6AAsKCgESABsdRxcA", "p-milagrosgago": "HUQeAw4GHRIJ", "p-javieramartinez": "GkwbCBEbAB4JFwYHDwseJRs=", "p-emilio": "FUAbDQ0AMw0GEw=="};
+const abrirCon=(c,m)=>{try{const b=atob(c),k=m;let s='';for(let i=0;i<b.length;i++)s+=String.fromCharCode(b.charCodeAt(i)^k.charCodeAt(i%k.length));return s}catch(e){return null}};
+let sinSes=false;
+function sinSesion(){
+  if(sinSes||meId)return;sinSes=true;
+  lista={};for(const p of EQUIPO){lista[p.k]={m:'',n:p.n};prof[p.k]={name:p.n,email:''}}
+  let g=null;try{g=localStorage.getItem('chronin-correo')}catch(e){}
+  const entrar=v=>{const k=K(v);if(!/@agendapro\.com$/.test(v)||!lista[k]||!SOBRES[k]||!lista[abrirCon(SOBRES[k],v)])return false;
+    meId=k;target=abrirCon(SOBRES[k],v);try{localStorage.setItem('chronin-correo',v)}catch(e){}
+    $('#soloHola').textContent=`Hola, ${lista[k].n.split(' ')[0]}.`;show('solo');return true};
+  if(g&&entrar(g))return;
+  show('login');setTimeout(()=>$('#loginMail').focus(),50);
+  $('#loginForm').addEventListener('submit',e=>{
+    e.preventDefault();const v=$('#loginMail').value.trim().toLowerCase();const est=$('#loginEst');
+    if(!/@agendapro\.com$/.test(v)){est.className='est err';est.textContent='Usa tu correo de AgendaPro.';return}
+    if(!entrar(v)){est.className='est err';est.textContent='Ese correo no está en la lista del Chronín secreto. Revisa que esté bien escrito.'}
+  });
+}
+
+async function start(){
+  let fdb=null;
+  try{if(window.firebase&&window.FB_CONFIG&&FB_CONFIG.apiKey){firebase.initializeApp(FB_CONFIG);fdb=firebase.firestore()}}catch(e){}
+  if(!fdb){sinSesion();return}
+  db=fdb;
+  lista={};for(const p of EQUIPO){lista[p.k]={m:'',n:p.n};prof[p.k]={name:p.n,email:''}}
+  if($('#oTotal'))$('#oTotal').textContent=EQUIPO.length;
+  meId=await iniciarSesion();uid=meId;isOwner=false;
+  let correo='';try{correo=localStorage.getItem('chronin-correo')||''}catch(e){}miMail=correo;
+  estado={sorteado:true,ids:Object.keys(lista).sort()};
+  target=abrirCon(SOBRES[meId],correo);miAlias=miNombre;
+  try{visto=!!target&&localStorage.getItem('chronin-visto-'+meId)===target}catch(e){visto=false}
+  seguirAmigo();render();abrir('amigo',false);
+  db.doc('data/users/'+uid+'/visto').onSnapshot(s=>{if(s.exists&&target&&s.data().para===target){visto=true;render()}},()=>{});
+  db.doc('buzon/'+meId).onSnapshot(s=>{
+    msgSanta=s.exists?s.data():{};santaAlias=msgSanta.alias||'';santaAv=(msgSanta.av!=null)?msgSanta.av:null;
+    zumbidoNuevo(msgSanta,'m_');render();
+  },()=>{});
+  db.doc('data/users/'+uid+'/nombre').onSnapshot(s=>{const d=s.exists?s.data():{};miAvatar=(d.i!=null&&ANIMALES[d.i])?d.i:null;miNombre=miAvatar!=null?ANIMALES[miAvatar]:'';actualizarAlias()},()=>{});
+  db.doc('buzon/_nombres').onSnapshot(s=>{nombres=s.exists?s.data():{}},()=>{});
+  db.doc('buzon/_general').onSnapshot(s=>{msgGeneral=s.exists?s.data():{};render()},()=>{});
+  db.collection('buzon').onSnapshot(q=>{const n={};for(const d of q.docs)if(d.id.startsWith('stk_'))n[d.id]=d.data();stkEq=n;pintarStkEq();render()},()=>{});
+  await asegurar('buzon/_general');await asegurar('buzon/_nombres');await asegurar('buzon/'+meId);if(target)await asegurar('buzon/'+target);
+  setTimeout(()=>{let v=null;try{v=localStorage.getItem('chronin-nombre-visto-'+meId)}catch(e){}
+    if(!miNombre&&!v&&lista[meId]&&!$('#sobreDlg').open)abrirNombre()},1200);
+  document.addEventListener('visibilitychange',render);
+  try{const s=await db.doc('buzon/carta-'+meId).get();if(s.exists){const c=s.data();$('#cGusta').value=c.gusta||'';$('#cNo').value=c.no||'';$('#cMas').value=c.mas||''}}catch(e){}
+}
+
+function abrirSobre(){
+  if(!target)return;
+  const d=$('#sobreDlg'),s=$('#sobre');s.classList.remove('abierto');
+  $('#sobreNombre').textContent=nameOf(target);foto($('#sobreFoto'),nameOf(target),target);
+  $('#sobreTxt').textContent='Toca el sobre para abrirlo.';$('#sobreBtn').textContent='Abrir';
+  d.showModal();
+}
+function abrirDentro(){
+  const s=$('#sobre');
+  if(s.classList.contains('abierto')){$('#sobreDlg').close();return}
+  s.classList.add('abierto');
+  $('#sobreTxt').textContent=`Le regalas a ${nameOf(target)}. Shhh, no le cuentes a nadie: es tu secreto.`;
+  $('#sobreBtn').textContent=sinSes?'Listo':'Ir al chat';
+  if(sinSes)$('#soloTxt').textContent=`Le regalas a ${nameOf(target)}. Shhh, es tu secreto.`;
+  revelar();
+}
+$('#sobre').addEventListener('click',abrirDentro);
+$('#sobreBtn').addEventListener('click',abrirDentro);
+$('#sobreDlg').addEventListener('close',()=>{if(visto)abrir('amigo',false)});
+const FRASES=['Ni a tu compañero de puesto.','Tu amigo secreto no sabe que eres tú.','Ni en el almuerzo, ni en Slack.','Chronín te está mirando.','Lo que pasa en el Chronín secreto, queda aquí.','Si alguien pregunta, tú no sabes nada.'];
+let nShh=0,tShh=null,ultShh=0;
+function recordar(forzar){
+  if(!target||!visto)return;const ahora=Date.now();if(!forzar&&ahora-ultShh<90000)return;ultShh=ahora;
+  $('#shhTxt').textContent=FRASES[nShh++%FRASES.length];const s=$('#shh');s.classList.add('ver');
+  clearTimeout(tShh);tShh=setTimeout(()=>s.classList.remove('ver'),6000);
+  window.dispatchEvent(new CustomEvent('chronin-dice',{detail:'Shhh, no le cuentes a nadie'}));
+}
+setInterval(()=>{if(!document.hidden)recordar()},4*60000);
+async function revelar(){
+  if(!target)return;
+  visto=true;try{localStorage.setItem('chronin-visto-'+meId,target)}catch(e){}
+  render();window.dispatchEvent(new Event('chronin-festeja'));setTimeout(()=>recordar(true),2500);
+  if(db)try{await db.doc('data/users/'+uid+'/visto').set({para:target,ts:Date.now()})}catch(e){}
+}
+$('#revelarBtn').addEventListener('click',abrirSobre);
+$('#soloBtn').addEventListener('click',abrirSobre);
+$('#sobreMini').addEventListener('click',abrirSobre);
+
+$('#cartaForm').addEventListener('submit',async e=>{
+  e.preventDefault();const est=$('#cartaEst');est.className='';est.textContent='Guardando...';
+  try{await db.doc('buzon/carta-'+meId).set({gusta:$('#cGusta').value.trim(),no:$('#cNo').value.trim(),mas:$('#cMas').value.trim(),ts:Date.now()});
+    est.className='ok';est.textContent='Carta guardada.'}catch(err){est.className='err';est.textContent='No se pudo guardar. Intenta de nuevo.'}
+});
+
+// a mi amigo: campo m_ en su buzón. A quien me regala: campo r_ en mi buzón.
+async function enviar(doc,pref,datos,est){
+  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  est.className='est';est.textContent='Enviando...';
+  try{await db.doc(doc).update({[pref+id]:{...datos,ts:Date.now()}});est.textContent='';return true}
+  catch(e){est.className='est err';est.textContent='No se pudo enviar. Intenta de nuevo.';return false}
+}
+function conectar(form,area,zbtn,doc,pref,est){
+  form.addEventListener('submit',async e=>{e.preventDefault();const t=area.value.trim();if(!t)return;if(pref==='m_'&&!miAlias){abrirNombre();return}
+    const b=form.querySelector('button');b.disabled=true;if(await enviar(doc(),pref,{t},est)){area.value='';if(pref==='m_')recordar()}b.disabled=false;area.focus()});
+  area.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit()}});
+  zbtn.addEventListener('click',async()=>{zbtn.disabled=true;await enviar(doc(),pref,{z:1},est);setTimeout(()=>zbtn.disabled=false,4000)});
+}
+conectar($('#fAmigo'),$('#tAmigo'),$('#zAmigo'),()=>'buzon/'+target,'m_',$('#eAmigo'));
+// stickers y dibujos: van como un mensaje más del chat ({s} o {d})
+const N_STK=16,COLORES=['#1b1b1b','#c8102e','#2c9a2c','#1f4fb4','#e08a1e','#8a1d6b'];
+function posStk(e,i){e.style.backgroundPosition=`${(i%4)*100/3}% ${Math.floor(i/4)*100/3}%`}
+async function mandar(canal,datos){
+  if(canal==='general'){if(!miAlias){abrirNombre();return false}return enviarGeneral(datos)}
+  if(canal==='amigo'){if(!miAlias){abrirNombre();return false}const ok=await enviar('buzon/'+target,'m_',datos,$('#eAmigo'));if(ok)recordar();return ok}
+  return enviar('buzon/'+meId,'r_',datos,$('#eSanta'));
+}
+let canalStk='',canalDib='';
+for(let i=0;i<N_STK;i++){const b=el('button');b.type='button';b.setAttribute('aria-label','Sticker '+(i+1));const s=el('span','stk');posStk(s,i);b.append(s);
+  b.addEventListener('click',async()=>{$('#stkDlg').close();await mandar(canalStk,{s:i});render()});$('#stickers').append(b)}
+$('#stkNo').addEventListener('click',()=>$('#stkDlg').close());
+// stickers del equipo: uno por documento buzon/stk_..., sin autor
+let stkEq={};
+const imgOk=s=>typeof s==='string'&&/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(s);
+function stkImg(id){const d=stkEq[id];if(!d||!imgOk(d.img))return null;const im=el('img');im.src=d.img;im.alt='Sticker del equipo';return im}
+function pintarStkEq(){const box=$('#stickersEq');box.textContent='';
+  const ids=Object.keys(stkEq).filter(k=>imgOk(stkEq[k].img)).sort((a,b)=>(stkEq[b].ts||0)-(stkEq[a].ts||0));
+  $('#stkEqVacio').hidden=ids.length>0;
+  for(const id of ids){const w=el('div','propio');const b=el('button');b.type='button';b.setAttribute('aria-label','Sticker del equipo');b.append(stkImg(id));
+    b.addEventListener('click',async()=>{$('#stkDlg').close();await mandar(canalStk,{sc:id});render()});w.append(b);
+    if(isOwner){const x=el('button','quitar','x');x.type='button';x.setAttribute('aria-label','Quitar este sticker');
+      x.addEventListener('click',async()=>{if(await ask('Quitar sticker','Se quita del pack para todos. En los chats donde ya se mandó queda como sticker borrado.','Quitar'))try{await db.doc('buzon/'+id).delete()}catch(e){}});w.append(x)}
+    box.append(w)}}
+function achicar(file){return new Promise((ok,mal)=>{const u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const L=256,k=Math.min(1,L/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    let d=c.toDataURL('image/webp',.82);if(!d.startsWith('data:image/webp'))d=c.toDataURL('image/png');
+    if(d.length>350000)d=c.toDataURL('image/jpeg',.8);ok(d)};im.onerror=()=>{URL.revokeObjectURL(u);mal()};im.src=u})}
+$('#stkSubir').addEventListener('click',()=>$('#stkFile').click());
+$('#stkFile').addEventListener('change',async()=>{const f=$('#stkFile').files[0];$('#stkFile').value='';if(!f)return;const est=$('#stkEst');
+  if(f.size>8e6){est.className='est err';est.textContent='La imagen pesa mucho. Prueba con una de menos de 8 MB.';return}
+  est.className='est';est.textContent='Subiendo...';
+  try{const img=await achicar(f);const id='stk_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    await db.doc('buzon/'+id).set({img,ts:Date.now()});est.textContent='Listo. Ya está en el pack, sin tu nombre.'}
+  catch(e){est.className='est err';est.textContent='No se pudo subir. Intenta con otra imagen.'}});
+for(const b of document.querySelectorAll('[data-stk]'))b.addEventListener('click',()=>{canalStk=b.dataset.stk;$('#stkDlg').showModal()});
+// dibujo: trazos con puntos en una grilla de 0 a 255, guardados como texto hex
+let trazos=[],trazo=null,colorDib=0;
+const lz=$('#lienzo'),cx=lz.getContext('2d');
+COLORES.forEach((c,i)=>{const b=el('button');b.type='button';b.style.background=c;b.setAttribute('aria-label','Color '+(i+1));b.setAttribute('aria-pressed',i===0);
+  b.addEventListener('click',()=>{colorDib=i;for(const x of $('#colores').children)x.setAttribute('aria-pressed',x===b)});$('#colores').append(b)});
+function pintarDibujo(c,d,extra){const g=c.getContext('2d'),k=c.width/256;g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+  g.lineCap=g.lineJoin='round';
+  for(const t of (extra?d.concat([extra]):d)){const p=typeof t.p==='string'?decodificar(t.p):t.p;if(!p.length)continue;
+    g.strokeStyle=COLORES[t.c]||COLORES[0];g.lineWidth=5*k;g.beginPath();g.moveTo(p[0][0]*k,p[0][1]*k);
+    if(p.length===1)g.lineTo(p[0][0]*k+.1,p[0][1]*k);for(const q of p.slice(1))g.lineTo(q[0]*k,q[1]*k);g.stroke()}}
+const codificar=p=>p.map(q=>q[0].toString(16).padStart(2,'0')+q[1].toString(16).padStart(2,'0')).join('');
+function decodificar(s){const r=[];for(let i=0;i+3<s.length;i+=4)r.push([parseInt(s.slice(i,i+2),16),parseInt(s.slice(i+2,i+4),16)]);return r}
+const puntos=()=>trazos.reduce((n,t)=>n+t.p.length,0)+(trazo?trazo.p.length:0);
+function punto(e){const r=lz.getBoundingClientRect();return[Math.max(0,Math.min(255,Math.round((e.clientX-r.left)/r.width*255))),Math.max(0,Math.min(255,Math.round((e.clientY-r.top)/r.height*255)))]}
+lz.addEventListener('pointerdown',e=>{lz.setPointerCapture(e.pointerId);trazo={c:colorDib,p:[punto(e)]};pintarDibujo(lz,trazos,trazo)});
+lz.addEventListener('pointermove',e=>{if(!trazo||puntos()>2500)return;const q=punto(e),u=trazo.p[trazo.p.length-1];if(Math.abs(q[0]-u[0])+Math.abs(q[1]-u[1])<2)return;trazo.p.push(q);pintarDibujo(lz,trazos,trazo)});
+const soltar=()=>{if(trazo){trazos.push(trazo);trazo=null}};lz.addEventListener('pointerup',soltar);lz.addEventListener('pointercancel',soltar);
+$('#dibBorrar').addEventListener('click',()=>{trazos=[];pintarDibujo(lz,trazos)});
+$('#dibNo').addEventListener('click',()=>$('#dibDlg').close());
+$('#dibOk').addEventListener('click',async()=>{if(!trazos.length)return;const d=trazos.map(t=>({c:t.c,p:codificar(t.p)}));$('#dibDlg').close();await mandar(canalDib,{d});trazos=[];render()});
+for(const b of document.querySelectorAll('[data-dib]'))b.addEventListener('click',()=>{canalDib=b.dataset.dib;trazos=[];pintarDibujo(lz,trazos);$('#dibDlg').showModal()});
+conectar($('#fSanta'),$('#tSanta'),$('#zSanta'),()=>'buzon/'+meId,'r_',$('#eSanta'));
+
+$('#sortearBtn').addEventListener('click',async()=>{
+  const ids=Object.keys(lista);const n=ids.length;
+  const hecho=!!(estado&&estado.sorteado);
+  if(!await ask(hecho?'Rehacer el sorteo':'Hacer el sorteo',
+    hecho?`Se sortea de nuevo entre ${n} personas. Cada una recibe otro amigo secreto y otro personaje, y los chats quedan vacíos.`:`Se sortea entre ${n} personas. Cada una va a ver solo a quién le regala.`,
+    hecho?'Rehacer':'Sortear'))return;
+  const btn=$('#sortearBtn');btn.disabled=true;oEst('Sorteando...');
+  const mezcla=a=>{for(let i=a.length-1;i>0;i--){const r=new Uint32Array(1);crypto.getRandomValues(r);const j=r[0]%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+  try{
+    mezcla(ids);
+    // una sola ronda: cada persona le regala a la siguiente; con 3 o más no hay autoasignación ni parejas
+    const viejos=((estado&&estado.ids)||[]).filter(x=>!ids.includes(x));
+    for(const x of viejos){try{await db.doc('buzon/'+x).delete()}catch(_){}}
+    const para={};
+    for(let i=0;i<n;i++){
+      const da=ids[i],recibe=ids[(i+1)%n];para[da]=recibe;
+      await db.doc('buzon/'+recibe).set({desde:Date.now()});
+      oEst(`Sorteando... ${i+1} de ${n}`);
+    }
+    await db.doc('estado/juego').set({sorteado:true,fecha:Date.now(),n,ids:[...ids].sort(),para});
+    oEst('Sorteo listo.','ok');
+  }catch(err){oEst('El sorteo no terminó. Vuelve a intentarlo.','err')}
+  btn.disabled=false;
+});
+
+start().catch(()=>show('sin'));
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="pato3d.js"></script>
+<div class="shh" id="shh" role="status" aria-live="polite"><div class="bar"><span class="patito"></span><span>Chronín pascuero</span></div><div class="cuerpo"><img src="assets/chronin-pato.png" alt=""><div><b>Shhh, no le cuentes a nadie</b><span id="shhTxt"></span></div></div></div>
+</body>
+</html>

@@ -1,0 +1,1 @@
+window.FB_CONFIG={apiKey:"AIzaSyCaYc8sPNRVSxXkYRaLMeNnn5I2lN1Tk98",authDomain:"chronin-secreto.firebaseapp.com",projectId:"chronin-secreto",storageBucket:"chronin-secreto.firebasestorage.app",messagingSenderId:"178013290102",appId:"1:178013290102:web:41763f00f78904db19e957"};
