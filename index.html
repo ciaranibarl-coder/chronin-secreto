@@ -194,7 +194,7 @@ dialog .vbody{background:#fff;margin:8px;border:1px solid var(--borde)}
     <aside class="lado">
       <div class="yo">
         <div class="foto" id="yoFoto"></div>
-        <div><b id="yoNick"></b><small class="estado" id="yoEstado">(En línea)</small><small id="yoMail"></small><button class="btn cambiar" type="button" id="cambiarNombre">Elegir mi nombre secreto</button></div>
+        <div><b id="yoNick"></b><small class="estado" id="yoEstado">(En línea)</small><small id="yoMail"></small><button class="btn cambiar" type="button" id="cambiarNombre">Elegir mi nombre secreto</button><button class="btn cambiar" type="button" id="salirBtn">Cerrar sesión</button></div>
       </div>
       <div class="stage" id="stage" title="Tócalo" role="img" aria-label="Chronín, un pato con lentes de sol y gorro de navidad, bailando">
         <div class="sombra"></div><div class="rig" id="rig"></div><div class="cap">Chronín pascuero baila. Tócalo.</div>
@@ -779,6 +779,7 @@ $('#sortearBtn').addEventListener('click',async()=>{
   btn.disabled=false;
 });
 
+$('#salirBtn').addEventListener('click',async()=>{try{localStorage.removeItem('chronin-correo')}catch(e){}try{await firebase.auth().signOut()}catch(e){}location.reload()});
 start().catch(()=>show('sin'));
 }
 </script>
